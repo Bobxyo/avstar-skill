@@ -81,15 +81,17 @@ def main():
 
     repo = os.path.abspath(a.repo)
     old = load_json(CD2_CFG)
-    interactive = not (a.server and a.token)
+    interactive = not (a.server and a.token) and sys.stdin.isatty()
+    auto = a.yes or not sys.stdin.isatty()   # non-interactive: take defaults
 
     print("\n=== AVStar 配置向导 ===\n")
 
     server = a.server or ask("1) CloudDrive2 gRPC 地址 (host:port)",
                              old.get("server", "127.0.0.1:19798"))
     token = a.token or ask("2) CloudDrive2 API Token", old.get("token", ""), secret=True)
-    root = a.root or ask("3) 作品存放目录（相对 token 根目录）", "/Stars")
-    workdir = a.workdir or ask("4) 本地临时文件目录", os.path.join(HOME, ".cache/avstar"))
+    root = a.root or ("/Stars" if auto else ask("3) 作品存放目录（相对 token 根目录）", "/Stars"))
+    workdir = a.workdir or (os.path.join(HOME, ".cache/avstar") if auto
+                            else ask("4) 本地临时文件目录", os.path.join(HOME, ".cache/avstar")))
 
     if not root.startswith("/"):
         root = "/" + root
