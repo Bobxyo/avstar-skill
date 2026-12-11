@@ -45,7 +45,7 @@ avstar <演员名>
 ## 快速开始
 
 ```bash
-git clone https://github.com/<you>/avstar-skill.git
+git clone https://github.com/Bobxyo/avstar-skill.git
 cd avstar-skill
 ./install.sh          # 装依赖 → 链接 skills → 配置向导 → 自检
 ```

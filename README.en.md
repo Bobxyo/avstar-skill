@@ -37,7 +37,7 @@ Python deps: `grpcio`, `protobuf`, `PyYAML`, `requests`, `beautifulsoup4`.
 ## Quick start
 
 ```bash
-git clone https://github.com/<you>/avstar-skill.git
+git clone https://github.com/Bobxyo/avstar-skill.git
 cd avstar-skill
 ./install.sh          # deps → link skills → wizard → self-test
 ```
