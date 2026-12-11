@@ -32,6 +32,10 @@ fi
 mkdir -p "$SKILLS_DIR"
 echo "==> 2/4 安装 skills 到 $SKILLS_DIR ($MODE)"
 for s in avstar cd2; do
+  if [[ -e "$SKILLS_DIR/$s" && ! -L "$SKILLS_DIR/$s" ]]; then
+    mv "$SKILLS_DIR/$s" "$SKILLS_DIR/$s.bak-$(date +%Y%m%d%H%M%S)"
+    echo "    已有目录已备份: $s -> $s.bak-*"
+  fi
   rm -rf "${SKILLS_DIR:?}/$s"
   if [[ "$MODE" == link ]]; then ln -s "$REPO/skills/$s" "$SKILLS_DIR/$s"
   else cp -R "$REPO/skills/$s" "$SKILLS_DIR/$s"; fi
