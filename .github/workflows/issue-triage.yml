@@ -1,0 +1,69 @@
+name: issue triage
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const text = `${issue.title}\n${issue.body || ''}`.toLowerCase();
+
+            const rules = [
+              { label: 'permission', color: 'd93f0b', kw: ['permission_denied', 'permission denied', 'allow_', '权限'] },
+              { label: 'offline-quota', color: 'fbca04', kw: ['quota', '配额', '会员', 'offline', '离线任务', 'addoffline'] },
+              { label: 'network', color: '1d76db', kw: ['unavailable', 'connect', 'refused', 'timeout', '超时', 'proxy', '代理', 'sukebei'] },
+              { label: 'scrape', color: '5319e7', kw: ['magnet', '磁力', '0 条', 'scrape', '抓取'] },
+              { label: 'organize', color: '0e8a16', kw: ['rename', '改名', '整理', 'delete', '删除', 'organize'] },
+            ];
+
+            const hits = rules.filter(r => r.kw.some(k => text.includes(k)));
+            const labels = hits.length ? hits.map(h => h.label) : ['needs-info'];
+
+            for (const r of hits) {
+              try {
+                await github.rest.issues.createLabel({
+                  ...context.repo, name: r.label, color: r.color,
+                  description: `auto: ${r.label}`,
+                });
+              } catch (e) { /* 409 = already exists */ }
+            }
+            try {
+              await github.rest.issues.createLabel({ ...context.repo, name: 'needs-info', color: 'ededed', description: 'awaiting diagnostics' });
+            } catch (e) {}
+
+            await github.rest.issues.addLabels({ ...context.repo, issue_number: issue.number, labels });
+
+            const hints = {
+              'permission': '- 权限问题：回 CD2 → 设置 → API Token，对照 [README 权限表](https://github.com/Bobxyo/avstar-skill#第-2-步创建一个-api-token给这个-skill-用) 补勾，然后**重新复制 token** 跑 `./install.sh`。',
+              'offline-quota': '- 离线任务没进 115：先确认 115 账号是会员且离线配额没用完；磁力本身没 seed 也会失败，换一条磁力试试。',
+              'network': '- 连不上：`nc -vz <IP> 19798` 验证端口；抓取失败多半需要代理才能访问 sukebei。',
+              'scrape': '- 抓取 0 条：演员名请用日文原名（如 `三上悠亜` 而不是译名）。',
+              'organize': '- 整理阶段会真删文件：先确认 115 回收站可用，必要时调大 `MIN_KEEP_SIZE`。',
+              'needs-info': '- 暂未识别分类，先按下面收集诊断信息。',
+            };
+
+            const body = [
+              '感谢反馈 👋 自动分诊结果：`' + labels.join('`, `') + '`',
+              '',
+              ...labels.map(l => hints[l]).filter(Boolean),
+              '',
+              '**请把下面命令的完整输出贴在 issue 里**（token / IP 自动打码）：',
+              '',
+              '```bash',
+              './scripts/collect-diagnostics.sh',
+              '```',
+              '',
+              '看下 [故障排查表](https://github.com/Bobxyo/avstar-skill#故障排查) 也许已经有答案。',
+            ].join('\n');
+
+            await github.rest.issues.createComment({
+              ...context.repo, issue_number: issue.number, body,
+            });

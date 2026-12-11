@@ -1,0 +1,66 @@
+name: Bug report
+description: 安装/配置/下载/整理出问题了
+labels: ["needs-info"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先跑一遍诊断，把输出贴到下面的「诊断输出」里（token 自动打码）：
+
+        ```bash
+        ./scripts/collect-diagnostics.sh
+        ```
+
+        排错表也先看一眼：[README → 故障排查](https://github.com/Bobxyo/avstar-skill#故障排查)
+
+  - type: dropdown
+    id: stage
+    attributes:
+      label: 卡在哪一步
+      options:
+        - 安装 / install.sh
+        - 配置 / CD2 连接
+        - 抓取磁力（scrape_sukebei.py）
+        - 去重选优（dedup_select.py）
+        - 添加离线任务（AddOfflineFiles）
+        - 下载等待 / 进度查询
+        - 整理改名 / 删除
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 期望结果 vs 实际结果；贴关键命令和报错原文
+      placeholder: |
+        执行 avstar 三上悠亜 后，第 3 步报错：
+        {"error":"PERMISSION_DENIED", ...}
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 诊断输出
+      description: ./scripts/collect-diagnostics.sh 的完整输出
+      render: shell
+    validations:
+      required: true
+
+  - type: input
+    id: agent
+    attributes:
+      label: 使用的 agent（可选）
+      placeholder: pi / Claude Code / 手动跑脚本
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 已确认输出里没有 token、真实 IP、不想公开的目录名
+          required: true
+        - label: 已看过 README 的故障排查表
+          required: false

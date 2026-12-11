@@ -253,6 +253,18 @@ avstar-skill/
 
 ---
 
+## 反馈问题
+
+遇到问题先跑诊断（token / IP 自动打码），把输出贴到 [issue](https://github.com/Bobxyo/avstar-skill/issues/new?template=bug_report.yml)：
+
+```bash
+./scripts/collect-diagnostics.sh
+```
+
+issue 打开后会自动分诊（打 `permission` / `offline-quota` / `network` / `scrape` / `organize` 标签）并回复对应的排查方向。
+
+---
+
 ## License
 
 MIT，见 [LICENSE](LICENSE)。仅限个人研究用途，使用者自行承担合规责任。

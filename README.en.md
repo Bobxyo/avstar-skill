@@ -161,6 +161,18 @@ Skills are linked into `~/.pi/agent/skills` or `~/.claude/skills` (auto-detected
 | 0 magnets scraped | use the Japanese original name; or sukebei needs a proxy |
 | Main video vanished after tidy | it was < 500MB → lower `MIN_KEEP_SIZE`; restore from 115 recycle bin |
 
+## Reporting issues
+
+Run the diagnostics first (token / IP are masked), then paste the output into an [issue](https://github.com/Bobxyo/avstar-skill/issues/new?template=bug_report.yml):
+
+```bash
+./scripts/collect-diagnostics.sh
+```
+
+New issues are auto-triaged (labeled `permission` / `offline-quota` / `network` / `scrape` / `organize`) with a matching hint comment.
+
+---
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Personal research use only; you are responsible for compliance.
